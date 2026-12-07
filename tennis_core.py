@@ -361,7 +361,6 @@ CLOB = "https://clob.polymarket.com"
 
 # ----------------------------------------------------------------- trading rules (tune after backtesting)
 FEE_RATE = 0.05                 # Polymarket sports taker rate: fee = rate * p * (1-p) per share. VERIFY on Polymarket's fee page.
-MIN_ADJ_P = 0.40                # a pick must also have adjusted win probability >= 40%: never back matches we expect to lose
 MIN_EDGE = 0.05                 # required (model_p - price - fee); the old code bought at any edge > 0
 MIN_PRICE, MAX_PRICE = 0.30, 0.80
 STAKE_FRAC = 0.02               # default stake as share of bankroll (was 5%)
@@ -662,8 +661,6 @@ def analyse(events, R, bankroll=1000, surface=None, allow_live=True, min_games=5
                 best = _stack_pick(row, outs, a, b, surf, start, live, live_ok, asks, bids, adj, mkt, pm, bankroll,
                                    workload, sharp, check_liquidity, m)
                 k = best["k"]
-                if best["why"] is None and adj[k] < MIN_ADJ_P:
-                    best = {**best, "why": f"PASS (stack: adjusted prob {adj[k]:.0%} < {MIN_ADJ_P:.0%})"}
                 sig = (f"BUY {outs[k]} (stack {best['grade']}: p {best['p']:.0%} vs limit {best['price']:.0%})"
                        if best["why"] is None else best["why"])
                 row["blend"] = pm
@@ -687,8 +684,6 @@ def analyse(events, R, bankroll=1000, surface=None, allow_live=True, min_games=5
                     why = "PASS (live score unreliable)"
                 elif not (lo <= price <= hi):
                     why = f"PASS ({kind}: price {price:.2f} outside {lo:.2f}-{hi:.2f})"
-                elif adj[k] < MIN_ADJ_P:
-                    why = f"PASS ({kind}: adjusted prob {adj[k]:.0%} < {MIN_ADJ_P:.0%})"
                 elif edge < MIN_EDGE:
                     why = f"PASS ({kind}: edge {edge:+.1%} < {MIN_EDGE:.0%})"
                 else:
