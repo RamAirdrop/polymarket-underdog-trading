@@ -108,7 +108,7 @@ if locked and amt:
     if c2.button("Unlock"):
         paper.unlock_stake(); st.rerun()
 else:
-    choice = c1.radio("Choose today's fixed stake per bet", [10, 25, 50, 100, 150], index=1, horizontal=True,
+    choice = c1.radio("Choose today's fixed stake per bet", [10, 20, 25, 50, 100, 150], index=2, horizontal=True,
                       format_func=lambda x: f"${x}")
     if c2.button("Set & lock for today"):
         paper.set_stake(choice); st.rerun()
@@ -247,7 +247,8 @@ with tab1:
         held = {(r.market_id, r.mode) for r in tdf0[tdf0.status == "open"].itertuples()} if not tdf0.empty else set()
 
         f1, f2, f3, f4 = st.columns([3, 3, 2, 1])
-        show = f1.radio("Show", ["All", "BUY signals", "Live now", "Pre-match"], horizontal=True, key="show_radio")
+        show = f1.radio("Show", ["BUY signals", "All", "Live now", "Pre-match"], horizontal=True, key="show_radio",
+                      help=f"BUY signals = adjusted prob >= {tc.MIN_ADJ_P:.0%} AND edge after fee >= {tc.MIN_EDGE:.0%}")
         q = f3.text_input("Search player", key="search_q").strip().lower()
         nrows = f4.number_input("Rows", 5, 100, 25, key="nrows_input")
         buys = df[df.signal.str.startswith("BUY")]
